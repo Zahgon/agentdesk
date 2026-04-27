@@ -80,27 +80,7 @@ def upload_image_to_gcs(
     Returns:
     str: Public URL of the uploaded image.
     """
-    # Initialize a storage client
-    storage_client = storage.Client()
-
-    # Get the bucket
-    bucket = storage_client.bucket(bucket_name)
-
-    # Convert PIL image to bytes
-    img_byte_arr = io.BytesIO()
-    image.save(img_byte_arr, format="PNG")  # type: ignore
-    img_byte_arr = img_byte_arr.getvalue()
-
-    # Create a new blob and upload the image
-    blob = bucket.blob(destination_blob_name)
-    blob.upload_from_string(img_byte_arr, content_type="image/png")
-
-    # Make the blob publicly accessible
-    blob.make_public()
-
-    print(f"File {destination_blob_name} uploaded to {bucket_name} and made public.")
-
-    return blob.public_url
+    pass
 
 
 def generate_random_string(length: int = 8):
@@ -131,13 +111,7 @@ def get_docker_host() -> str:
 
 def find_ssh_public_key() -> Optional[str]:
     """Try to find the SSH public key in the default location."""
-
-    default_ssh_key_path = os.path.expanduser("~/.ssh/id_rsa.pub")
-    if os.path.exists(default_ssh_key_path):
-        print("using ssh key in ~/.ssh/id_rsa.pub")
-        with open(default_ssh_key_path, "r") as file:
-            return file.read().strip()
-    return None
+    pass
 
 
 def check_command_availability(command: str) -> bool:

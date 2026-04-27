@@ -14,9 +14,9 @@ app.add_middleware(
 
 @app.get("/")
 async def root():
-    return {"message": "Agent in the shell"}
+    pass
 
 
 @app.get("/health")
 async def health():
-    return {"status": "ok"}
+    pass

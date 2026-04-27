@@ -31,16 +31,12 @@ except PackageNotFoundError:
 @app.command(help="Show the version of the CLI")
 def version():
     """Show the CLI version."""
-    typer.echo(__version__)
+    pass
 
 
 @app.callback()
 def main(dev: bool = dev_mode):
-    global dev_mode
-    dev_mode = dev
-
-    if dev_mode:
-        print(f"dev_mode: {dev_mode}")
+    pass
 
 
 @app.command(help="Create a desktop.")
@@ -248,11 +244,6 @@ def demostrate(
         ..., help="The name of the desktop to use for demostration."
     ),
 ):
-    desktop = DesktopInstance.get(name)
-    if not desktop:
-        print(f"Desktop '{name}' not found")
-        return
-
     pass
 
 
@@ -287,35 +278,12 @@ def stop(
 def start(
     name: str = typer.Argument(..., help="The name of the desktop to start."),
 ):
-    desktop = DesktopInstance.get(name)
-    if not desktop:
-        print(f"Desktop '{name}' not found")
-        return
-
-    if not desktop.provider:
-        raise ValueError("no desktop provider")
-
-    _provider = load_provider(desktop.provider)
-
-    if not desktop.reserved_ip:
-        print("refreshing provider...")
-        _provider.refresh()
-        desktop = DesktopInstance.get(name)
-        if not desktop:
-            print(f"Desktop '{name}' not found")
-            return
-
-    print(f"Starting desktop '{name}'...")
-    _provider.start(name)
-    print(f"\nDesktop '{name}' successfully started")
+    pass
 
 
 @app.command(help="Clean cache")
 def clear_cache():
-    vm_dir = os.path.join(AGENTSEA_HOME, "vms")
-    shutil.rmtree(vm_dir)
-
-    print(f"cleared cache in {vm_dir}")
+    pass
 
 
 # START Dev mode commands
@@ -328,59 +296,7 @@ def export_keypair(
         ..., help="The name of the device to export the keys for."
     ),
 ):
-    if not dev_mode:
-        print("Developer mode is not enabled.")
-        raise typer.Exit()
-    keys = SSHKeyPair.find_name_starts_like(name=name)
-    if not keys:
-        print(f"No SSH keys found for device like '{name}'")
-        return
-
-    banner = r"""
-    ╔══════════════════════════════════════════════════════════════════════╗
-    ║                                                                      ║
-    ║                        ███╗   ██╗███████╗ ██████╗                    ║
-    ║                        ████╗  ██║██╔════╝██╔═══██╗                   ║
-    ║                        ██╔██╗ ██║█████╗  ██║   ██║                   ║
-    ║                        ██║╚██╗██║██╔══╝  ██║   ██║                   ║
-    ║                   ██╗  ██║ ╚████║██║     ╚██████╔╝                   ║
-    ║                   ╚═╝  ╚═╝  ╚═══╝╚═╝      ╚═════╝                    ║
-    ║                                                                      ║
-    ║                        I N F O R M A T I O N                         ║
-    ║                                                                      ║
-    ║  Securely manage the lifecycle of exported cryptographic material.   ║
-    ║  Ensure private keys are stored and transmitted securely.            ║
-    ║  Delete private keys when they are no longer needed.                 ║
-    ║                                                                      ║
-    ║  Stay informed. Stay secure. Protect your secrets.                   ║
-    ║                                                                      ║
-    ╚══════════════════════════════════════════════════════════════════════╝
-    """
-    print(banner)
-
-    for key in keys:
-        decrypted_key = SSHKeyPair.decrypt_private_key(key.private_key)
-        private_key_file_name = f"{key.name}.pem"
-        public_key_file_name = f"{key.name}.pub"
-
-        with open(private_key_file_name, "w") as file:
-            file.write(decrypted_key)
-        os.chmod(
-            private_key_file_name, 0o600
-        )  # Set file mode to read/write for the owner only
-
-        with open(public_key_file_name, "w") as file:
-            file.write(key.public_key)
-        os.chmod(
-            public_key_file_name, 0o644
-        )  # Set file mode to read/write for the owner, and read for others
-
-        print(
-            f"Decrypted private key for device '{key.name}' saved to {os.path.abspath(private_key_file_name)}"
-        )
-        print(
-            f"Public key for device '{key.name}' saved to {os.path.abspath(public_key_file_name)}"
-        )
+    pass
 
 
 @app.command(
@@ -388,17 +304,7 @@ def export_keypair(
     help="List all SSH keys stored in the local database. Requires dev mode enabled.",
 )
 def list_keys():
-    if not dev_mode:
-        print("Developer mode is not enabled.")
-        raise typer.Exit()
-    keys = SSHKeyPair.find()
-    if not keys:
-        print("No SSH keys found")
-        return
-
-    print("SSH Keys:")
-    for key in keys:
-        print(f"Device Name: {key.name}, Public Key: {key.public_key}")
+    pass
 
 
 # END Dev mode commands

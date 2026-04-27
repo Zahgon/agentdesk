@@ -266,29 +266,15 @@ class GCEProvider(DesktopProvider):
         self, rule_name: str, ports: List[str], network: str = "global/networks/default"
     ):
         """Create a firewall rule to allow incoming traffic on specified ports."""
-        firewall_client = compute_v1.FirewallsClient(credentials=self.credentials)
-        firewall = compute_v1.Firewall()
-        firewall.name = rule_name
-        firewall.direction = compute_v1.Firewall.Direction.INGRESS  # type: ignore
-        firewall.allowed = [{"IPProtocol": "tcp", "ports": ports}]  # type: ignore
-        firewall.network = network
-
-        operation = firewall_client.insert(
-            project=self.project_id, firewall_resource=firewall
-        )
-        return operation.result()
+        pass
 
     def _parse_gcs_url(self, gcs_url: str) -> Tuple[str, str]:
         """Extract the bucket name and image file from a GCS URL."""
-        match = re.match(r"gs://([^/]+)/(.+)", gcs_url)
-        if match:
-            return match.group(1), match.group(2)
-        raise ValueError("Invalid GCS URL format")
+        pass
 
     def _generate_image_name_from_gcs_url(self, gcs_url: str) -> str:
         """Generate a unique image name based on the GCS URL."""
-        _, image_file = self._parse_gcs_url(gcs_url)
-        return re.sub(r"[^a-zA-Z0-9-]", "-", image_file)
+        pass
 
     def _parse_machine_type(self, machine_type: str) -> Tuple[int, str]:
         """Parse the machine type to extract CPU and memory info.
@@ -299,11 +285,7 @@ class GCEProvider(DesktopProvider):
         Returns:
             (int, str): CPU cores and memory in GB.
         """
-        parts = machine_type.split("/")
-        if len(parts) >= 4 and parts[3].startswith("custom-"):
-            cpu_memory = parts[3].split("-")
-            return int(cpu_memory[1]), f"{int(cpu_memory[2]) // 1024}gb"
-        return 0, "unknown"
+        pass
 
     def delete(self, name: str, owner_id: Optional[str] = None) -> None:
         desktop = DesktopInstance.get(name, owner_id=owner_id)
@@ -337,25 +319,7 @@ class GCEProvider(DesktopProvider):
         private_ssh_key: Optional[str] = None,
         owner_id: Optional[str] = None,
     ) -> None:
-        desk = DesktopInstance.get(name, owner_id=owner_id)
-        if not desk:
-            raise ValueError(f"Desktop {name} not found")
-        instance_client = compute_v1.InstancesClient(credentials=self.credentials)
-        operation = instance_client.start(
-            project=self.project_id,
-            zone=self.zone,
-            instance=name,
-        )
-        operation.result()  # Wait for the operation to complete
-        created_instance = instance_client.get(
-            project=self.project_id, zone=self.zone, instance=name
-        )
-        ip_address = created_instance.network_interfaces[0].access_configs[0].nat_i_p
-        desk.addr = ip_address
-
-        self._wait_till_ready(ip_address, private_ssh_key=private_ssh_key)
-        desk.status = "running"
-        desk.save()
+        pass
 
     def stop(self, name: str, owner_id: Optional[str] = None) -> None:
         desk = DesktopInstance.get(name, owner_id=owner_id)
@@ -372,15 +336,7 @@ class GCEProvider(DesktopProvider):
         desk.save()
 
     def list(self) -> List[DesktopInstance]:
-        desktops = DesktopInstance.find()
-        out = []
-        for desktop in desktops:
-            if not desktop.provider:
-                continue
-            if desktop.provider.type == "gce":
-                out.append(desktop)
-
-        return out
+        pass
 
     def get(
         self, name: str, owner_id: Optional[str] = None

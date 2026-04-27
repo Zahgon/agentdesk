@@ -39,20 +39,7 @@ class DockerProvider(DesktopProvider):
             self.client = docker.from_env()
 
     def _configure_docker_socket(self):
-        if os.path.exists("/var/run/docker.sock"):
-            docker_socket = "unix:///var/run/docker.sock"
-        else:
-            user = os.environ.get("USER")
-            if os.path.exists(f"/Users/{user}/.docker/run/docker.sock"):
-                docker_socket = f"unix:///Users/{user}/.docker/run/docker.sock"
-            else:
-                raise FileNotFoundError(
-                    (
-                        "Neither '/var/run/docker.sock' nor '/Users/<USER>/.docker/run/docker.sock' are available."
-                        "Please make sure you have Docker installed and running."
-                    )
-                )
-        os.environ["DOCKER_HOST"] = docker_socket
+        pass
 
     def create(
         self,
@@ -265,18 +252,7 @@ class DockerProvider(DesktopProvider):
         Returns:
             List[VM]: A list of VMs
         """
-        instances = DesktopInstance.find()
-
-        out = []
-
-        for instance in instances:
-            if not instance.provider:
-                continue
-
-            if instance.provider.type == "docker":
-                out.append(instance)
-
-        return out
+        pass
 
     def get(
         self, name: str, owner_id: Optional[str] = None
@@ -350,18 +326,18 @@ class DockerProvider(DesktopProvider):
 
     @classmethod
     def name(cls) -> str:
-        return "docker"
+        pass
 
     @classmethod
     def connect_config_type(cls) -> Type[DockerConnectConfig]:
-        return DockerConnectConfig
+        pass
 
     def connect_config(self) -> DockerConnectConfig:
-        return self._cfg
+        pass
 
     @classmethod
     def connect(cls, cfg: DockerConnectConfig) -> "DockerProvider":
-        return cls(cfg)
+        pass
 
     def ensure_network(self, network_name: str) -> None:
         """Ensure that the specified Docker network exists, creating it if necessary."""
@@ -373,43 +349,15 @@ class DockerProvider(DesktopProvider):
             print(f"Network '{network_name}' created.")
 
     def _get_host_ip(self) -> str:
-        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        try:
-            # Doesn't even have to be reachable
-            s.connect(("10.254.254.254", 1))
-            ip = s.getsockname()[0]
-        except Exception:
-            ip = "127.0.0.1"
-        finally:
-            s.close()
-        return ip
+        pass
 
     def requires_proxy(self) -> bool:
         """Whether this runtime requires a proxy to be used"""
-        return False
+        pass
 
     def clean(self, owner_id: Optional[str] = None) -> None:
         # Define the filter for containers with the specific label
-        label_filter = {"label": ["provisioner=agentdesk"]}
-
-        # Use the filter to list containers
-        containers = self.client.containers.list(filters=label_filter, all=True)
-
-        # Initialize a list to keep track of deleted container names or IDs
-        deleted_containers = []
-
-        for container in containers:
-            try:
-                container_name_or_id = (
-                    container.name  # type: ignore
-                )  # or container.id for container ID
-                container.remove(force=True)  # type: ignore
-                print(f"Deleted container: {container_name_or_id}")
-                deleted_containers.append(container_name_or_id)
-            except Exception as e:
-                print(f"Failed to delete container: {e}")
-
-        return None
+        pass
 
     def logs(
         self, name: str, follow: bool = False, owner_id: Optional[str] = None
@@ -425,19 +373,7 @@ class DockerProvider(DesktopProvider):
         Returns:
             Union[str, Iterator[str]]: All logs as a single string, or a generator that yields log lines.
         """
-        try:
-            container = self.client.containers.get(name)
-            if follow:
-                log_stream = container.logs(stream=True, follow=True)  # type: ignore
-                return (line.decode("utf-8").strip() for line in log_stream)  # type: ignore
-            else:
-                return container.logs().decode("utf-8")  # type: ignore
-        except NotFound:
-            print(f"Container '{name}' does not exist.")
-            raise
-        except Exception as e:
-            print(f"Failed to fetch logs for container '{name}': {e}")
-            raise
+        pass
 
 
 def pull_image(img: str, api_client: APIClient):

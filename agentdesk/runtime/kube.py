@@ -461,24 +461,7 @@ class KubernetesProvider(DesktopProvider):
         Raises:
             ApiException: If the patch request fails.
         """
-
-        patch = {"metadata": {"annotations": {"owner": owner_id}}}
-
-        try:
-            updated_pod = self.core_api.patch_namespaced_pod(
-                name=self._get_pod_name(pod_name),
-                namespace=self.namespace,
-                body=patch,
-            )
-            print(
-                f"Pod '{pod_name}' updated successfully with new owner '{owner_id}'.",
-                flush=True,
-            )
-        except ApiException as e:
-            print(f"Failed to update pod '{pod_name}' with Error: {e}", flush=True)
-            raise
-
-        return updated_pod
+        pass
 
     def create_network_policy(self, name: str) -> None:
         """
@@ -625,16 +608,7 @@ class KubernetesProvider(DesktopProvider):
         Returns:
             List[DesktopInstance]: A list of desktops
         """
-        desktops = DesktopInstance.find()
-
-        out = []
-        for desktop in desktops:
-            if not desktop.provider:
-                continue
-            if desktop.provider.type == "kube":
-                out.append(desktop)
-
-        return out
+        pass
 
     def get(
         self, name: str, owner_id: Optional[str] = None
@@ -736,14 +710,14 @@ class KubernetesProvider(DesktopProvider):
 
     @classmethod
     def connect_config_type(cls) -> Type[KubeConnectConfig]:
-        return KubeConnectConfig
+        pass
 
     def connect_config(self) -> KubeConnectConfig:
-        return self.cfg
+        pass
 
     @classmethod
     def connect(cls, cfg: KubeConnectConfig) -> "KubernetesProvider":
-        return cls(cfg)
+        pass
 
     @retry(stop=stop_after_attempt(15))
     def connect_to_gke(self, opts: GKEOpts) -> Tuple[client.CoreV1Api, str, str, dict]:
@@ -753,80 +727,7 @@ class KubernetesProvider(DesktopProvider):
         Returns:
             Tuple containing the Kubernetes CoreV1Api client object, the project ID, and the cluster name.
         """
-        service_account_info = json.loads(opts.service_account_json)
-        credentials = service_account.Credentials.from_service_account_info(
-            service_account_info,
-            scopes=["https://www.googleapis.com/auth/cloud-platform"],
-        )
-
-        # Setup GKE client to get cluster information
-        gke_service = container_v1.ClusterManagerClient(credentials=credentials)
-        project_id = service_account_info.get("project_id")
-        if not project_id or not opts.cluster_name or not opts.region:
-            raise ValueError(
-                "Missing project_id, cluster_name, or region in credentials or metadata"
-            )
-
-        logger.debug("K8s getting cluster...")
-        cluster_request = container_v1.GetClusterRequest(
-            name=f"projects/{project_id}/locations/{opts.region}/clusters/{opts.cluster_name}"
-        )
-        cluster = gke_service.get_cluster(request=cluster_request)
-
-        # Configure Kubernetes client
-        logger.debug("K8s getting token...")
-        ca_cert = base64.b64decode(cluster.master_auth.cluster_ca_certificate)
-        try:
-            logger.debug("K8s refreshing token...")
-            credentials.refresh(Request())
-        except Exception as e:
-            logger.error("K8s token refresh failed: ", e)
-            raise e
-        access_token = credentials.token
-        logger.debug("K8s got token: ", access_token)
-
-        cluster_name = opts.cluster_name
-
-        kubeconfig = {
-            "apiVersion": "v1",
-            "kind": "Config",
-            "clusters": [
-                {
-                    "name": cluster_name,
-                    "cluster": {
-                        "server": f"https://{cluster.endpoint}",
-                        "certificate-authority-data": base64.b64encode(
-                            ca_cert
-                        ).decode(),
-                    },
-                }
-            ],
-            "contexts": [
-                {
-                    "name": cluster_name,
-                    "context": {
-                        "cluster": cluster_name,
-                        "user": cluster_name,
-                    },
-                }
-            ],
-            "current-context": cluster_name,
-            "users": [
-                {
-                    "name": cluster_name,
-                    "user": {
-                        "token": access_token,
-                    },
-                }
-            ],
-        }
-        self.kubeconfig = kubeconfig
-
-        config.load_kube_config_from_dict(config_dict=kubeconfig)
-        v1_client = client.CoreV1Api()
-        logger.debug("K8s returning client...")
-
-        return v1_client, project_id, cluster_name, kubeconfig
+        pass
 
     @retry(stop=stop_after_attempt(200), wait=wait_fixed(2))
     def wait_for_http_200(self, name: str, path: str = "/", port: int = 8000):
@@ -942,30 +843,20 @@ class KubernetesProvider(DesktopProvider):
         return r.status_code, r.text
 
     def setup_signal_handlers(self):
-        signal.signal(signal.SIGINT, self.graceful_exit)
-        signal.signal(signal.SIGTERM, self.graceful_exit)
-        atexit.register(self.cleanup_subprocesses)
+        pass
 
     def _register_cleanup(self, proc: subprocess.Popen):
         self.subprocesses.append(proc)
 
     def cleanup_subprocesses(self):
-        for proc in self.subprocesses:
-            if proc.poll() is None:  # Process is still running
-                proc.terminate()
-                try:
-                    proc.wait(timeout=10)
-                except subprocess.TimeoutExpired:
-                    proc.kill()
-        self.subprocesses = []  # Clear the list after cleaning up
+        pass
 
     def graceful_exit(self, signum, frame):
-        self.cleanup_subprocesses()
-        sys.exit(signum)  # Exit with the signal number
+        pass
 
     def requires_proxy(self) -> bool:
         """Whether this runtime requires a proxy to be used"""
-        return True
+        pass
 
     def _get_pod_name(self, name: str) -> str:
         """Get the pod name for the given name"""
@@ -1059,17 +950,7 @@ class KubernetesProvider(DesktopProvider):
         Returns:
             Union[str, Iterator[str]]: All logs as a single string, or a generator that yields log lines.
         """
-        try:
-            return self.core_api.read_namespaced_pod_log(
-                name=self._get_pod_name(name),
-                namespace=self.namespace,
-                follow=follow,
-                pretty="true",
-                _preload_content=False,  # Important to return a generator when following
-            )
-        except ApiException as e:
-            print(f"Failed to get logs for pod '{name}': {e}")
-            raise
+        pass
 
     def create_secret(self, name: str, env_vars: dict) -> client.V1Secret:
         """
@@ -1109,27 +990,10 @@ class KubernetesProvider(DesktopProvider):
         """
         Returns the local address of agentd with respect to the runtime
         """
-        instances = DesktopInstance.find(name=name, owner_id=owner_id)
-        if not instances:
-            raise ValueError(f"No instances found for name '{name}'")
-        instance = instances[0]
-
-        return f"http://{instance.name}.{self.namespace}.svc.cluster.local:8000"
+        pass
 
     def clean(
         self,
         owner_id: Optional[str] = None,
     ) -> None:
-        pods = self.core_api.list_namespaced_pod(
-            namespace="default", label_selector="provisioner=agentdesk"
-        )
-        for pod in pods.items:
-            try:
-                self.core_api.delete_namespaced_pod(
-                    name=pod.metadata.name,
-                    namespace="default",
-                    body=client.V1DeleteOptions(grace_period_seconds=5),
-                )
-                print(f"Deleted pod: {pod.metadata.name}")
-            except ApiException as e:
-                print(f"Failed to delete pod '{pod.metadata.name}': {e}")
+        pass

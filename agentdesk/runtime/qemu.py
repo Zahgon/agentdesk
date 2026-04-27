@@ -363,13 +363,7 @@ local-hostname: {name}
 
     def list(self) -> List[DesktopInstance]:
         """List local QEMU VMs."""
-        desktops = DesktopInstance.find()
-        return [
-            desktop
-            for desktop in desktops
-            if isinstance(desktop.provider, V1ProviderData)
-            and desktop.provider.type == "qemu"
-        ]
+        pass
 
     def get(
         self, name: str, owner_id: Optional[str] = None

@@ -68,54 +68,10 @@ class SSHPortForwarding:
         return self
 
     def accept_connections(self):
-        while not self.shutdown_event.is_set():
-            ready, _, _ = select.select([self.server], [], [], 0.5)
-            if ready and not self.shutdown_event.is_set():
-                try:
-                    client_socket, addr = self.server.accept()  # type: ignore
-                    print(f"Received connection from {addr}")
-                    if (
-                        self.shutdown_event.is_set()
-                    ):  # Check again to avoid handling during shutdown
-                        client_socket.close()
-                        break
-                    thread = threading.Thread(
-                        target=self.handle_client, args=(client_socket,)
-                    )
-                    thread.daemon = True
-                    self.threads.append(thread)
-                    thread.start()
-                except Exception as e:
-                    if not self.shutdown_event.is_set():
-                        print(f"Error accepting connections: {e}")
-                    break
+        pass
 
     def handle_client(self, client_socket):
-        try:
-            channel = self.transport.open_channel(  # type: ignore
-                kind="direct-tcpip",
-                dest_addr=(self.remote_host, self.remote_port),
-                src_addr=client_socket.getpeername(),
-            )
-            if channel is None:
-                raise Exception("Channel opening failed.")
-        except Exception as e:
-            print(f"Forwarding failed: {e}")
-            client_socket.close()
-            return
-
-        while True:
-            data = client_socket.recv(1024)
-            if not data:
-                break
-            channel.send(data)
-            data = channel.recv(1024)
-            if not data:
-                break
-            client_socket.send(data)
-
-        channel.close()
-        client_socket.close()
+        pass
 
     def __exit__(self, exc_type, exc_val, exc_tb):
         print("Exiting SSH port forwarding context...")
@@ -175,11 +131,7 @@ def check_ssh_proxy_running(
 
 def cleanup_ssh_key(filepath: str) -> None:
     """Terminate the SSH proxy process with the given PID."""
-
-    try:
-        os.unlink(filepath)
-    except Exception as e:
-        pass
+    pass
 
 
 def setup_ssh_proxy(
@@ -338,23 +290,4 @@ def ensure_managed_ssh_proxy(
     ssh_host: str,
     ssh_key: Optional[str] = None,
 ) -> Generator[Optional[int], None, None]:
-    pid: Optional[int] = check_ssh_proxy_running(
-        local_port, remote_port, ssh_port, ssh_user, ssh_host
-    )
-    process_started: bool = False
-    if pid is None:
-        logger.debug("SSH proxy not found, starting one...")
-        process = setup_ssh_proxy(
-            local_port, remote_port, ssh_port, ssh_user, ssh_host, ssh_key
-        )
-        if process is None:
-            raise RuntimeError("Failed to ensure SSH proxy is running.")
-        pid = process.pid
-        process_started = True
-
-    try:
-        yield pid
-    finally:
-        if process_started:
-            logger.debug(f"Cleaning up newly started SSH proxy with PID {pid}...")
-            cleanup_proxy(pid)
+    pass

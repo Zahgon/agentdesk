@@ -365,11 +365,7 @@ users:
 
     def _release_eip(self, instance: EC2Instance) -> None:
         # Assuming you have tagged your EIPs or have a way to associate them with instances
-        filters = [{"Name": "instance-id", "Values": [instance.id]}]
-        addresses = self.ec2_client.describe_addresses(Filters=filters)  # type: ignore
-        for address in addresses.get("Addresses", []):
-            self.ec2_client.release_address(AllocationId=address["AllocationId"])  # type: ignore
-            print(f"Released EIP: {address['PublicIp']}")  # type: ignore
+        pass
 
     def _delete_ssh_key(self, name: str) -> None:
         try:
@@ -416,22 +412,7 @@ users:
         private_ssh_key: Optional[str] = None,
         owner_id: Optional[str] = None,
     ) -> None:
-        desk = DesktopInstance.get(name, owner_id=owner_id)
-        if not desk:
-            raise ValueError(f"Desktop {name} not found")
-        instance = self._get_instance_by_name(name)
-        if instance:
-            instance.start()
-            instance.wait_until_running()
-
-        if not instance:
-            raise ValueError("Instance not found")
-
-        public_ip = instance.public_ip_address
-        self._wait_till_ready(public_ip, private_ssh_key=private_ssh_key)
-        desk.addr = public_ip
-        desk.status = "running"
-        desk.save()
+        pass
 
     def stop(self, name: str, owner_id: Optional[str] = None) -> None:
         desk = DesktopInstance.get(name, owner_id)
@@ -445,22 +426,13 @@ users:
         desk.save()
 
     def list_remote(self) -> List[DesktopInstance]:
-        instances = self.ec2.instances.filter(
-            Filters=[{"Name": "instance-state-name", "Values": ["running", "stopped"]}]
-        )
-        desktops = []
-        for instance in instances:
-            desktops.append(DesktopInstance.load(instance.id))
-        return desktops
+        pass
 
     def list(self) -> List[DesktopInstance]:
-        return DesktopInstance.find()
+        pass
 
     def get_remote(self, name: str) -> Optional[DesktopInstance]:
-        instance = self._get_instance_by_name(name)
-        if not instance:
-            return None
-        return DesktopInstance.load(instance.id)
+        pass
 
     def get(
         self, name: str, owner_id: Optional[str] = None
@@ -498,13 +470,7 @@ users:
         return next((instance for instance in instances), None)
 
     def _get_root_device_size(self, instance: EC2Instance) -> str:
-        for device in instance.block_device_mappings:
-            if device.get("DeviceName") == instance.root_device_name:
-                volume_id = device.get("Ebs", {}).get("VolumeId")
-                if volume_id:
-                    volume = boto3.resource("ec2").Volume(volume_id)
-                    return f"{volume.size}gb"
-        return "unknown"
+        pass
 
     def refresh(self, log: bool = True) -> None:
         """Refresh state"""

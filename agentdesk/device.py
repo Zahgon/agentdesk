@@ -188,14 +188,7 @@ class Desktop(Device):
         config: ProvisionConfig,
     ) -> "Desktop":
         """Find or create a desktop"""
-        vm = DesktopInstance.get(name)
-        if vm:
-            return cls.from_vm(vm)
-
-        return cls.create(
-            name=name,
-            config=config,
-        )
+        pass
 
     @classmethod
     def create(
@@ -230,19 +223,7 @@ class Desktop(Device):
         ssh_key_pair: Optional[str] = None,
     ) -> "Desktop":
         """Create a desktop VM on EC2"""
-        if not region:
-            region = "us-east-1"
-
-        config = ProvisionConfig(
-            provider=EC2Provider(region=region).to_data(),  # type: ignore
-            image=image,
-            memory=memory,
-            cpus=cpus,
-            disk=disk,
-            reserve_ip=reserve_ip,
-            ssh_key_pair=ssh_key_pair,
-        )
-        return cls.create(name=name, config=config)
+        pass
 
     @classmethod
     def gce(
@@ -259,18 +240,7 @@ class Desktop(Device):
         ssh_key_pair: Optional[str] = None,
     ) -> "Desktop":
         """Create a desktop VM on GCE"""
-        config = ProvisionConfig(
-            provider=GCEProvider(
-                project_id=project, zone=zone, region=region
-            ).to_data(),  # type: ignore
-            image=image,
-            memory=memory,
-            cpus=cpus,
-            disk=disk,
-            reserve_ip=reserve_ip,
-            ssh_key_pair=ssh_key_pair,
-        )
-        return cls.create(name=name, config=config)
+        pass
 
     @classmethod
     def local(
@@ -296,68 +266,26 @@ class Desktop(Device):
 
     @classmethod
     def connect(cls, config: ConnectConfig) -> "Desktop":
-        vm = None
-        if config.vm:
-            vms = DesktopInstance.find(name=config.vm)
-            if not vms:
-                raise ValueError(f"VM {config.vm} was not found")
-            vm = vms[0]
-        return cls(
-            agentd_url=config.agentd_url,
-            private_ssh_key=config.private_ssh_key,
-            vm=vm,
-            storage_uri=config.storage_uri,
-            type_min_interval=config.type_min_interval,
-            type_max_interval=config.type_max_interval,
-            move_mouse_duration=config.move_mouse_duration,
-            mouse_tween=config.mouse_tween,
-            store_img=config.store_img,
-            requires_proxy=config.requires_proxy,
-            proxy_type=config.proxy_type,
-            proxy_port=config.proxy_port,
-            ssh_port=config.ssh_port,
-        )
+        pass
 
     def disconnect(self) -> None:
         """Disconnect from the device"""
         pass
 
     def connect_config(self) -> ConnectConfig:
-        ssh_private_key = None
-        if self._key_pair_name:
-            keys = SSHKeyPair.find(name=self._key_pair_name)
-            if not keys:
-                raise ValueError(f"No key found with name {self._key_pair_name}")
-            key_pair = keys[0]
-
-            ssh_private_key = key_pair.decrypt_private_key(key_pair.private_key)
-
-        return ConnectConfig(
-            agentd_url=self._agentd_url,
-            storage_uri=self.storage_uri,
-            type_min_interval=self._type_min_interval,
-            type_max_interval=self._type_max_interval,
-            move_mouse_duration=self._move_mouse_duration,
-            mouse_tween=self._mouse_tween,
-            store_img=self._store_img,
-            requires_proxy=self._requires_proxy,
-            proxy_type=self._proxy_type,
-            proxy_port=self._proxy_port,
-            private_ssh_key=ssh_private_key,
-            ssh_port=self._ssh_port,
-        )
+        pass
 
     @classmethod
     def connect_config_type(cls) -> Type[ConnectConfig]:
-        return ConnectConfig
+        pass
 
     @classmethod
     def provision_config_type(cls) -> Type[ProvisionConfig]:
-        return ProvisionConfig
+        pass
 
     @classmethod
     def react_component(cls) -> ReactComponent:
-        return ReactComponent()
+        pass
 
     @classmethod
     def from_vm(
@@ -434,8 +362,7 @@ class Desktop(Device):
         Returns:
             dict: Agentd health
         """
-        response = requests.get(f"{self.base_url}/health")
-        return response.json()
+        pass
 
     @action
     def open_url(self, url: str) -> None:
@@ -444,8 +371,7 @@ class Desktop(Device):
         Args:
             url (str): URL to open
         """
-        requests.post(f"{self.base_url}/open_url", json={"url": url})
-        return
+        pass
 
     @action
     def move_mouse(self, x: int, y: int) -> None:
@@ -455,16 +381,7 @@ class Desktop(Device):
             x (int): x coordinate
             y (int): y coordinate
         """
-        requests.post(
-            f"{self.base_url}/move_mouse",
-            json={
-                "x": x,
-                "y": y,
-                "duration": self._move_mouse_duration,
-                "tween": self._mouse_tween,
-            },
-        )
-        return
+        pass
 
     @action
     def click(
@@ -477,12 +394,7 @@ class Desktop(Device):
             x (Optional[int], optional): X coordinate to move to, if not provided it will click on current location. Defaults to None.
             y (Optional[int], optional): Y coordinate to move to, if not provided it will click on current location. Defaults to None.
         """
-        body = {"button": button}
-        if x and y:
-            body["location"] = {"x": x, "y": y}  # type: ignore
-
-        requests.post(f"{self.base_url}/click", json=body)
-        return
+        pass
 
     @action
     def press_key(self, key: str) -> None:
@@ -511,8 +423,7 @@ class Desktop(Device):
                 "volumeup", "win", "winleft", "winright", "yen", "command", "option",
                 "optionleft", "optionright" ]
         """
-        requests.post(f"{self.base_url}/press_key", json={"key": key})
-        return
+        pass
 
     @action
     def hot_key(self, keys: List[str]) -> None:
@@ -541,8 +452,7 @@ class Desktop(Device):
                 "volumeup", "win", "winleft", "winright", "yen", "command", "option",
                 "optionleft", "optionright" ]
         """
-        requests.post(f"{self.base_url}/hot_key", json={"keys": keys})
-        return
+        pass
 
     @action
     def scroll(self, clicks: int = -3) -> None:
@@ -551,8 +461,7 @@ class Desktop(Device):
         Args:
             clicks (int, optional): Number of clicks, negative scrolls down, positive scrolls up. Defaults to -3.
         """
-        requests.post(f"{self.base_url}/scroll", json={"clicks": clicks})
-        return
+        pass
 
     @action
     def drag_mouse(self, x: int, y: int) -> None:
@@ -562,14 +471,12 @@ class Desktop(Device):
             x (int): x coordinate
             y (int): y coordinate
         """
-        requests.post(f"{self.base_url}/drag_mouse", json={"x": x, "y": y})
-        return
+        pass
 
     @action
     def double_click(self) -> None:
         """Double click the mouse"""
-        requests.post(f"{self.base_url}/double_click")
-        return
+        pass
 
     @action
     def type_text(self, text: str) -> None:
@@ -578,15 +485,7 @@ class Desktop(Device):
         Args:
             text (str): Text to type
         """
-        requests.post(
-            f"{self.base_url}/type_text",
-            json={
-                "text": text,
-                "min_interval": self._type_min_interval,
-                "max_interval": self._type_max_interval,
-            },
-        )
-        return
+        pass
 
     @observation
     def take_screenshot(self) -> Image.Image:
@@ -595,37 +494,7 @@ class Desktop(Device):
         Returns:
             str: b64 encoded image or URI of the image depending on instance settings
         """
-        response = requests.post(f"{self.base_url}/screenshot")
-        jdict = response.json()
-
-        if not self._store_img:
-            return jdict["image"]
-
-        image_data = base64.b64decode(jdict["image"])
-        image_stream = io.BytesIO(image_data)
-        image = Image.open(image_stream)
-
-        filename = f"screen-{int(time.time())}-{generate_random_string()}.png"
-
-        if self.storage_uri.startswith("file://"):
-            filepath = extract_file_path(self.storage_uri)
-            save_path = os.path.join(filepath, filename)
-            image.save(save_path)
-            return save_path
-
-        elif self.storage_uri.startswith("gs://"):
-            bucket_name, object_path = extract_gcs_info(self.storage_uri)
-            object_path = os.path.join(object_path, filename)
-
-            client = storage.Client()
-            bucket = client.bucket(bucket_name)
-            blob = bucket.blob(object_path)
-            blob.upload_from_string(image_data, content_type="image/png")
-
-            blob.make_public()
-            return blob.public_url
-        else:
-            raise ValueError("Invalid store_type. Choose 'file' or 'gcs'.")
+        pass
 
     @observation
     def mouse_coordinates(self) -> Tuple[int, int]:
@@ -634,10 +503,7 @@ class Desktop(Device):
         Returns:
             Tuple[int, int]: x, y coordinates
         """
-        response = requests.get(f"{self.base_url}/mouse_coordinates")
-        jdict = response.json()
-
-        return jdict["x"], jdict["y"]
+        pass
 
     def close(self):
         pass
@@ -652,16 +518,4 @@ class SimpleDesktop(Desktop):
         Returns:
             List[Action]: List of actions
         """
-        out = []
-        for actionv in self._actions_list:
-            if actionv.name in [
-                "open_url",
-                "type_text",
-                "click",
-                "scroll",
-                "press_key",
-                "move_mouse",
-            ]:
-                out.append(actionv)
-
-        return out
+        pass

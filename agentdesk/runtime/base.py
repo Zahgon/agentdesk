@@ -237,12 +237,7 @@ class DesktopInstance(WithDB):
 
     @classmethod
     def load(cls, id: str) -> DesktopInstance:
-        for db in cls.get_db():
-            record = db.query(V1DesktopRecord).filter(V1DesktopRecord.id == id).first()
-            if record is None:
-                raise ValueError(f"Desktop with id {id} not found")
-            return cls.from_record(record)
-        raise ValueError("no session")
+        pass
 
     @classmethod
     def get(
@@ -296,17 +291,7 @@ class DesktopInstance(WithDB):
         Returns:
             List[DesktopInstance]: A list of matching desktop instances.
         """
-        out = []
-        for db in cls.get_db():
-            query = db.query(V1DesktopRecord)
-            if owners is not None:
-                query = query.filter(V1DesktopRecord.owner_id.in_(owners))
-            for key, value in kwargs.items():
-                query = query.filter(getattr(V1DesktopRecord, key) == value)
-            records = query.all()
-            for record in records:
-                out.append(cls.from_record(record).to_v1_schema())
-        return out
+        pass
 
     def delete(self, force: bool = False) -> None:
         try:
@@ -448,32 +433,7 @@ class DesktopInstance(WithDB):
 
     @classmethod
     def from_v1(cls, v1_instance: V1DesktopInstance) -> DesktopInstance:
-        if (
-            v1_instance.name is not None
-            and v1_instance.status is not None
-            and v1_instance.reserved_ip is not None
-        ):
-            return cls(
-                name=v1_instance.name,
-                addr=v1_instance.addr,
-                id=v1_instance.id,
-                cpu=v1_instance.cpu,
-                memory=v1_instance.memory,
-                disk=v1_instance.disk,
-                status=v1_instance.status,
-                image=v1_instance.image,
-                reserved_ip=v1_instance.reserved_ip,
-                provider=v1_instance.provider,
-                requires_proxy=(
-                    v1_instance.requires_proxy
-                    if v1_instance.requires_proxy is not None
-                    else True
-                ),
-            )
-        else:
-            raise ValueError(
-                f"required fieldnames not present all the following are required and got the following values name: {v1_instance.name}, status: {v1_instance.status}, reserved_ip: {v1_instance.reserved_ip}"
-            )
+        pass
 
     def view(
         self,

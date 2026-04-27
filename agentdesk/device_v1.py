@@ -225,11 +225,7 @@ class Desktop(Device):
 
                 @retry(stop=stop_after_attempt(5), wait=wait_fixed(1))
                 def connect():
-                    if check_health:
-                        resp = self.health()
-                        if resp["status"] != "ok":
-                            raise ValueError("agentd status is not ok")
-                        print("connected to desktop via agentd")
+                    pass
 
                 connect()
 
@@ -243,14 +239,7 @@ class Desktop(Device):
         config: ProvisionConfig,
     ) -> "Desktop":
         """Find or create a desktop"""
-        instance = DesktopInstance.get(name)
-        if instance:
-            return cls.from_instance(instance)
-
-        return cls.create(
-            name=name,
-            config=config,
-        )
+        pass
 
     @classmethod
     def create(
@@ -291,19 +280,7 @@ class Desktop(Device):
         ssh_key_pair: Optional[str] = None,
     ) -> "Desktop":
         """Create a desktop VM on EC2"""
-        if not region:
-            region = "us-east-1"
-
-        config = ProvisionConfig(
-            provider=EC2Provider(region=region).to_data(),  # type: ignore
-            image=image,
-            memory=memory,
-            cpus=cpus,
-            disk=disk,
-            reserve_ip=reserve_ip,
-            ssh_key_pair=ssh_key_pair,
-        )
-        return cls.create(name=name, config=config)
+        pass
 
     @classmethod
     def docker(
@@ -317,17 +294,7 @@ class Desktop(Device):
         ssh_key_pair: Optional[str] = None,
     ) -> "Desktop":
         """Create a desktop container on docker"""
-
-        config = ProvisionConfig(
-            provider=DockerProvider().to_data(),  # type: ignore
-            image=image,
-            memory=memory,
-            cpus=cpus,
-            disk=disk,
-            reserve_ip=reserve_ip,
-            ssh_key_pair=ssh_key_pair,
-        )
-        return cls.create(name=name, config=config)
+        pass
 
     @classmethod
     def kube(
@@ -341,18 +308,7 @@ class Desktop(Device):
         ssh_key_pair: Optional[str] = None,
     ) -> "Desktop":
         """Create a desktop container on kubernetes"""
-        cfg = KubeConnectConfig()
-
-        config = ProvisionConfig(
-            provider=KubernetesProvider(cfg=cfg).to_data(),  # type: ignore
-            image=image,
-            memory=memory,
-            cpus=cpus,
-            disk=disk,
-            reserve_ip=reserve_ip,
-            ssh_key_pair=ssh_key_pair,
-        )
-        return cls.create(name=name, config=config)
+        pass
 
     @classmethod
     def gce(
@@ -369,18 +325,7 @@ class Desktop(Device):
         ssh_key_pair: Optional[str] = None,
     ) -> "Desktop":
         """Create a desktop VM on GCE"""
-        config = ProvisionConfig(
-            provider=GCEProvider(  # type: ignore
-                project_id=project, zone=zone, region=region
-            ).to_data(),  # type: ignore
-            image=image,
-            memory=memory,
-            cpus=cpus,
-            disk=disk,
-            reserve_ip=reserve_ip,
-            ssh_key_pair=ssh_key_pair,
-        )
-        return cls.create(name=name, config=config)
+        pass
 
     @classmethod
     def local(
@@ -406,81 +351,26 @@ class Desktop(Device):
 
     @classmethod
     def connect(cls, config: ConnectConfig) -> "Desktop":
-        instance = None
-        if config.instance:
-            if isinstance(config.instance, V1DesktopInstance):
-                print("Valid instance of V1DesktopInstance", flush=True)
-                instance = DesktopInstance.from_v1(config.instance)
-                print("Successfully created DesktopInstance:", instance, flush=True)
-            else:
-                print("instance isn't a V1DesktopInstance", flush=True)
-                vms = DesktopInstance.find(name=config.instance)
-                if not vms:
-                    raise ValueError(f"VM {config.instance} was not found")
-                instance = vms[0]
-        return cls(
-            agentd_url=config.agentd_url,
-            private_ssh_key=config.private_ssh_key,
-            instance=instance,
-            storage_uri=config.storage_uri,
-            type_min_interval=config.type_min_interval,
-            type_max_interval=config.type_max_interval,
-            move_mouse_duration=config.move_mouse_duration,
-            mouse_tween=config.mouse_tween,
-            store_img=config.store_img,
-            requires_proxy=config.requires_proxy,
-            proxy_type=config.proxy_type,
-            proxy_port=config.proxy_port,
-            ssh_port=config.ssh_port,
-            api_key=config.api_key,
-        )
+        pass
 
     def disconnect(self) -> None:
         """Disconnect from the device"""
         pass
 
     def connect_config(self) -> ConnectConfig:
-        ssh_private_key = None
-        if self._key_pair_name:
-            keys = SSHKeyPair.find(name=self._key_pair_name)
-            if not keys:
-                raise ValueError(f"No key found with name {self._key_pair_name}")
-            key_pair = keys[0]
-
-            ssh_private_key = key_pair.decrypt_private_key(key_pair.private_key)
-        instance = self._instance
-        if isinstance(instance, DesktopInstance):
-            instance = instance.to_v1_schema()
-
-        requires_proxy = False if self._requires_proxy is None else self._requires_proxy
-
-        return ConnectConfig(
-            instance=instance,
-            agentd_url=self._agentd_url,
-            storage_uri=self.storage_uri,
-            type_min_interval=self._type_min_interval,
-            type_max_interval=self._type_max_interval,
-            move_mouse_duration=self._move_mouse_duration,
-            mouse_tween=self._mouse_tween,
-            store_img=self._store_img,
-            requires_proxy=requires_proxy,
-            proxy_type=self._proxy_type,
-            proxy_port=self._proxy_port,
-            private_ssh_key=ssh_private_key,
-            ssh_port=self._ssh_port,
-        )
+        pass
 
     @classmethod
     def connect_config_type(cls) -> Type[ConnectConfig]:
-        return ConnectConfig
+        pass
 
     @classmethod
     def provision_config_type(cls) -> Type[ProvisionConfig]:
-        return ProvisionConfig
+        pass
 
     @classmethod
     def react_component(cls) -> ReactComponent:
-        return ReactComponent()
+        pass
 
     @classmethod
     def from_instance(
@@ -565,11 +455,7 @@ class Desktop(Device):
         Returns:
             dict: Agentd health
         """
-        url = f"{self.base_url}/health"
-        print(f"checking desktop device health at url: {url}")
-        response = requests.get(url, headers=self._get_headers())
-        response.raise_for_status()
-        return response.json()
+        pass
 
     @action
     def open_url(self, url: str) -> None:
@@ -578,13 +464,7 @@ class Desktop(Device):
         Args:
             url (str): URL to open
         """
-        response = requests.post(
-            f"{self.base_url}/v1/open_url",
-            json={"url": url},
-            headers=self._get_headers(),
-        )
-        response.raise_for_status()
-        return
+        pass
 
     @action
     def move_mouse(self, x: int, y: int) -> None:
@@ -594,18 +474,7 @@ class Desktop(Device):
             x (int): x coordinate
             y (int): y coordinate
         """
-        response = requests.post(
-            f"{self.base_url}/v1/move_mouse",
-            json={
-                "x": x,
-                "y": y,
-                "duration": self._move_mouse_duration,
-                "tween": self._mouse_tween,
-            },
-            headers=self._get_headers(),
-        )
-        response.raise_for_status()
-        return
+        pass
 
     @action
     def click(
@@ -618,15 +487,7 @@ class Desktop(Device):
             x (Optional[int], optional): X coordinate to move to, if not provided it will click on current location. Defaults to None.
             y (Optional[int], optional): Y coordinate to move to, if not provided it will click on current location. Defaults to None.
         """
-        body = {"button": button}
-        if x and y:
-            body["location"] = {"x": x, "y": y}  # type: ignore
-
-        response = requests.post(
-            f"{self.base_url}/v1/click", json=body, headers=self._get_headers()
-        )
-        response.raise_for_status()
-        return
+        pass
 
     @action
     def press_key(self, key: str) -> None:
@@ -655,13 +516,7 @@ class Desktop(Device):
                 "volumeup", "win", "winleft", "winright", "yen", "command", "option",
                 "optionleft", "optionright" ]
         """
-        response = requests.post(
-            f"{self.base_url}/v1/press_key",
-            json={"key": key},
-            headers=self._get_headers(),
-        )
-        response.raise_for_status()
-        return
+        pass
 
     @action
     def hot_key(self, keys: List[str]) -> None:
@@ -690,13 +545,7 @@ class Desktop(Device):
                 "volumeup", "win", "winleft", "winright", "yen", "command", "option",
                 "optionleft", "optionright" ]
         """
-        response = requests.post(
-            f"{self.base_url}/v1/hot_key",
-            json={"keys": keys},
-            headers=self._get_headers(),
-        )
-        response.raise_for_status()
-        return
+        pass
 
     @action
     def scroll(self, clicks: int = -3) -> None:
@@ -705,13 +554,7 @@ class Desktop(Device):
         Args:
             clicks (int, optional): Number of clicks, negative scrolls down, positive scrolls up. Defaults to -3.
         """
-        response = requests.post(
-            f"{self.base_url}/v1/scroll",
-            json={"clicks": clicks},
-            headers=self._get_headers(),
-        )
-        response.raise_for_status()
-        return
+        pass
 
     @action
     def drag_mouse(self, x: int, y: int) -> None:
@@ -721,28 +564,14 @@ class Desktop(Device):
             x (int): x coordinate
             y (int): y coordinate
         """
-        response = requests.post(
-            f"{self.base_url}/v1/drag_mouse",
-            json={"x": x, "y": y},
-            headers=self._get_headers(),
-        )
-        response.raise_for_status()
-        return
+        pass
 
     @action
     def double_click(
         self, button: str = "left", x: Optional[int] = None, y: Optional[int] = None
     ) -> None:
         """Double click the mouse"""
-        body = {"button": button}
-        if x and y:
-            body["location"] = {"x": x, "y": y}  # type: ignore
-
-        response = requests.post(
-            f"{self.base_url}/v1/double_click", json=body, headers=self._get_headers()
-        )
-        response.raise_for_status()
-        return
+        pass
 
     @action
     def type_text(self, text: str) -> None:
@@ -751,17 +580,7 @@ class Desktop(Device):
         Args:
             text (str): Text to type
         """
-        response = requests.post(
-            f"{self.base_url}/v1/type_text",
-            json={
-                "text": text,
-                "min_interval": self._type_min_interval,
-                "max_interval": self._type_max_interval,
-            },
-            headers=self._get_headers(),
-        )
-        response.raise_for_status()
-        return
+        pass
 
     @action
     def exec(self, cmd: str) -> dict:
@@ -773,9 +592,7 @@ class Desktop(Device):
         Returns:
             dict: Command execution result containing status, output and return code if error
         """
-        response = requests.post(f"{self.base_url}/v1/exec", json={"command": cmd})
-        response.raise_for_status()
-        return response.json()
+        pass
 
     @action
     def use_secret(
@@ -793,20 +610,7 @@ class Desktop(Device):
         Returns:
             dict: Command execution result containing status, output and return code if error
         """
-        response = requests.post(
-            f"{self.base_url}/v1/use_secret",
-            headers=self._get_headers(),
-            json={
-                "name": name, 
-                "field": field,
-                "server_address": secret_server,
-                "token": self.api_key
-            }
-        )
-        response.raise_for_status()
-        jdict = response.json()
-
-        return jdict
+        pass
 
     @observation
     def take_screenshots(self, count: int = 1, delay: float = 0.0) -> List[Image.Image]:
@@ -815,25 +619,7 @@ class Desktop(Device):
         Returns:
             List[Image.Image]: List of PIL Image objects
         """
-        params = {"count": count, "delay": delay}
-        encoded_params = urllib.parse.urlencode(params)
-        response = requests.post(
-            f"{self.base_url}/v1/screenshot?{encoded_params}",
-            headers=self._get_headers(),
-        )
-        response.raise_for_status()
-        jdict = response.json()
-
-        images = jdict["images"]
-
-        out = []
-        for image in images:
-            image_data = base64.b64decode(image)
-            image_stream = io.BytesIO(image_data)
-            img = Image.open(image_stream)
-            out.append(img)
-
-        return out
+        pass
     
     @observation
     def get_secrets(
@@ -850,20 +636,7 @@ class Desktop(Device):
         Returns:
             List[{"name": str, "fields": List[str]}]: List of secrets available for use with the specific secret fields contained for use.
         """
-
-        response = requests.post(
-            f"{self.base_url}/v1/get_secrets",
-            headers=self._get_headers(),
-            json={
-                "owner_id": owner_id, 
-                "server_address": server_address,
-                "token": self.api_key
-            }
-        )
-        response.raise_for_status()
-        jdict = response.json()
-
-        return jdict
+        pass
 
     @observation
     def mouse_coordinates(self) -> Tuple[int, int]:
@@ -872,13 +645,7 @@ class Desktop(Device):
         Returns:
             Tuple[int, int]: x, y coordinates
         """
-        response = requests.get(
-            f"{self.base_url}/v1/mouse_coordinates", headers=self._get_headers()
-        )
-        response.raise_for_status()
-        jdict = response.json()
-
-        return jdict["x"], jdict["y"]
+        pass
 
     def close(self):
         pass
@@ -897,45 +664,7 @@ class Desktop(Device):
             token (str): Token to use for the tracker.
             tracker_url (str): URL of the tracker
         """
-
-        data = {
-            "description": task,
-            "token": token,
-            "server_address": tracker_url,
-            "owner_id": owner_id,
-        }
-
-        response = requests.post(
-            f"{self.base_url}/v1/start_recording",
-            json=data,
-            headers=self._get_headers(),
-        )
-        response.raise_for_status()
-
-        jdict = response.json()
-        print("start recording response: ", jdict)
-
-        task_id = jdict["task_id"]
-        print("task_id: ", task_id)
-
-        print("viewing desktop...")
-        self.view(background=True)
-
-        input("Press enter to stop recording...")
-        print("stopping recording...")
-        response = requests.post(
-            f"{self.base_url}/v1/stop_recording", headers=self._get_headers()
-        )
-        response.raise_for_status()
-
-        print("recording stopped")
-
-        # Adding Bearer token to the request
-        headers = {"Authorization": f"Bearer {token}"}
-        response = requests.get(f"{tracker_url}/v1/tasks/{task_id}", headers=headers)
-        response.raise_for_status()
-        jdict = response.json()
-        print("task status: ", jdict)
+        pass
 
 
 class SimpleDesktop(Desktop):
@@ -947,16 +676,4 @@ class SimpleDesktop(Desktop):
         Returns:
             List[Action]: List of actions
         """
-        out = []
-        for actionv in self._actions_list:
-            if actionv.name in [
-                "open_url",
-                "type_text",
-                "click",
-                "scroll",
-                "press_key",
-                "move_mouse",
-            ]:
-                out.append(actionv)
-
-        return out
+        pass

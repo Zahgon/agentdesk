@@ -69,10 +69,7 @@ class SSHKeyPair(WithDB):
         return key
 
     def encrypt_private_key(self, private_key: str) -> str:
-        key = self.get_encryption_key()
-        fernet = Fernet(key)
-        encrypted_private_key = fernet.encrypt(private_key.encode())
-        return base64.b64encode(encrypted_private_key).decode()
+        pass
 
     @classmethod
     def decrypt_private_key(cls, encrypted_private_key: str) -> str:
@@ -149,16 +146,7 @@ class SSHKeyPair(WithDB):
         """
         Find SSHKeyPair instances where the name field matches the given pattern.
         """
-        for db in cls.get_db():
-            name_pattern = name + "%"
-            records = (
-                db.query(SSHKeyRecord)
-                .filter(SSHKeyRecord.name.like(name_pattern))
-                .all()
-            )
-            return [cls.from_record(record) for record in records]
-
-        raise Exception("No database session available")
+        pass
 
     @classmethod
     def delete(cls, name: str, owner_id: str) -> None:
@@ -171,10 +159,4 @@ class SSHKeyPair(WithDB):
                 db.commit()
 
     def to_v1(self) -> V1SSHKey:
-        return V1SSHKey(
-            id=self.id,
-            public_key=self.public_key,
-            name=self.name,
-            created=self.created,
-            private_key=self.decrypt_private_key(self.private_key),
-        )
+        pass
